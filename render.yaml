@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: kotak-saran-backend
+    env: node
+    buildCommand: cd backend && npm install
+    startCommand: cd backend && node server.js
+    plan: free
+
+
