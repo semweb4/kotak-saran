@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Selamat Datang Di Kotak Saran Digital QM-TX!</title>
+    <link rel="icon" type="image/jpeg" href="assets/logo.jpg">
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Libraries for Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="header-logo">
+                    <img src="assets/logo.jpg" alt="Logo" class="app-logo">
+                    <h1 id="app-title">Selamat Datang Di Kotak Saran Digital QM-TX!</h1>
+                </div>
+                <div class="header-controls">
+                    <div id="user-info" class="user-info"></div>
+                    <button class="btn btn-language" onclick="toggleLanguage()">
+                        <span id="language-icon">🇮🇩</span>
+                        <span id="language-text">IDN/CHN</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Real-time Clock -->
+        <div class="datetime-display" id="datetime-display">
+            <span id="current-datetime">Loading...</span>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="nav-tabs">
+            <button class="nav-tab active" data-tab="input" onclick="switchTab('input')">
+                📝 <span id="tab-input">Input Saran</span>
+            </button>
+            <button class="nav-tab" data-tab="list" onclick="switchTab('list')">
+                📋 <span id="tab-list">Daftar Saran</span>
+            </button>
+            <button class="nav-tab" data-tab="export" onclick="switchTab('export')">
+                📤 <span id="tab-export">Export</span>
+            </button>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Tab 1: Input Form -->
+            <section id="tab-input-section" class="tab-content active">
+                <div class="card">
+                    <h2 id="form-title">📝 Form Saran</h2>
+                    
+                    <form id="saranForm" enctype="multipart/form-data">
+                        <!-- Auto-generated NO -->
+                        <div class="form-group">
+                            <label for="no-display">
+                                <span id="label-no">No</span> 🔢
+                            </label>
+                            <input type="text" id="no-display" class="form-control" readonly>
+                        </div>
+
+                        <!-- Nama Pemberi Saran -->
+                        <div class="form-group">
+                            <label for="nama">
+                                <span id="label-nama">Nama Pemberi Saran</span> 👤
+                            </label>
+                            <input type="text" id="nama" name="nama_pemberi_saran" 
+                                   class="form-control" required 
+                                   placeholder="Masukkan nama Anda">
+                        </div>
+
+                        <!-- Masalah -->
+                        <div class="form-group">
+                            <label for="masalah">
+                                <span id="label-masalah">Masalah</span> ⚠️
+                            </label>
+                            <textarea id="masalah" name="masalah" 
+                                      class="form-control" rows="3" required
+                                      placeholder="Deskripsikan masalah yang ditemukan"></textarea>
+                        </div>
+
+                        <!-- Lokasi Masalah -->
+                        <div class="form-group">
+                            <label for="lokasi">
+                                <span id="label-lokasi">Lokasi Masalah</span> 📍
+                            </label>
+                            <input type="text" id="lokasi" name="lokasi_masalah" 
+                                   class="form-control" required
+                                   placeholder="Contoh: Ruang Meeting A, Lantai 2">
+                        </div>
+
+                        <!-- Saran Perbaikan -->
+                        <div class="form-group">
+                            <label for="saran">
+                                <span id="label-saran">Saran Perbaikan</span> 💡
+                            </label>
+                            <textarea id="saran" name="saran_perbaikan" 
+                                      class="form-control" rows="3" required
+                                      placeholder="Berikan saran perbaikan"></textarea>
+                        </div>
+
+                        <!-- Foto Upload -->
+                        <div class="form-group">
+                            <label>
+                                <span id="label-foto">Foto Masalah</span> 📷
+                            </label>
+                            <div class="photo-upload-area" id="photoArea">
+                                <input type="file" id="foto" name="foto" 
+                                       accept="image/*" capture="environment"
+                                       style="display: none;" onchange="previewPhoto(event)">
+                                <div class="photo-placeholder" onclick="document.getElementById('foto').click()">
+                                    <span class="photo-icon">📷</span>
+                                    <span id="photo-placeholder-text">Klik untuk pilih foto</span>
+                                    <span class="photo-hint">( atau kamera )</span>
+                                </div>
+                                <img id="photoPreview" class="photo-preview" style="display: none;">
+                                <button type="button" class="btn btn-remove-photo" 
+                                        id="removePhotoBtn" onclick="removePhoto()" 
+                                        style="display: none;">
+                                    🗑️ <span id="btn-remove-foto">Hapus Foto</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="btn btn-submit" id="btn-submit">
+                            📤 <span id="btn-kirim">KIRIM</span>
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Tab 2: Data List -->
+            <section id="tab-list-section" class="tab-content">
+                <div class="card">
+                    <div class="list-header">
+                        <h2 id="list-title">📋 Daftar Saran</h2>
+                        <div class="list-stats">
+                            <span id="total-count" class="badge">Total: 0</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Real-time indicator -->
+                    <div class="realtime-indicator">
+                        <span class="pulse"></span>
+                        <span id="realtime-text">Real-time Active</span>
+                    </div>
+
+                    <!-- Search -->
+                    <div class="search-box">
+                        <input type="text" id="search-input" 
+                               class="form-control" 
+                               placeholder="🔍 Cari saran..."
+                               onkeyup="filterData()">
+                    </div>
+
+                    <!-- Table -->
+                    <div class="table-container">
+                        <table class="data-table" id="dataTable">
+                            <thead>
+                                <tr>
+                                    <th onclick="sortTable(0)">No ↕</th>
+                                    <th onclick="sortTable(1)">Nama ↕</th>
+                                    <th onclick="sortTable(2)">Masalah ↕</th>
+                                    <th onclick="sortTable(3)">Lokasi ↕</th>
+                                    <th onclick="sortTable(4)">Saran ↕</th>
+                                    <th>Foto 📷</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dataTableBody">
+                                <!-- Data akan dimuat secara real-time -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Empty state -->
+                    <div id="empty-state" class="empty-state" style="display: none;">
+                        <span class="empty-icon">📭</span>
+                        <p id="empty-text">Belum ada saran yang masuk</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab 3: Export -->
+            <section id="tab-export-section" class="tab-content">
+                <div class="card">
+                    <h2 id="export-title">📤 Export Data</h2>
+                    <p id="export-desc">Pilih format export yang diinginkan:</p>
+                    
+                    <div class="export-options">
+                        <button class="btn btn-export btn-export-pdf" onclick="exportPDF()">
+                            📄 PDF
+                        </button>
+                        <button class="btn btn-export btn-export-excel" onclick="exportExcel()">
+                            📊 Excel
+                        </button>
+                    </div>
+
+                    <div class="export-info">
+                        <p>📅 <span id="export-date">Tanggal: -</span></p>
+                        <p>📊 <span id="export-count">Jumlah Data: 0</span></p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Toast Notification -->
+        <div id="toast" class="toast">
+            <span id="toast-message"></span>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div id="loading" class="loading-overlay">
+            <div class="spinner"></div>
+            <p id="loading-text">Loading...</p>
+        </div>
+
+        <!-- Photo Modal -->
+        <div id="photoModal" class="modal" onclick="closePhotoModal()">
+            <span class="close-modal">&times;</span>
+            <img class="modal-content" id="modalImage">
+            <div id="caption"></div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/app.js"></script>
+</body>
+</html>
+
